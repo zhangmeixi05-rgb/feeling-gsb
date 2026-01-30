@@ -7,6 +7,11 @@
     </view>
   </view>
 
+  <view class="chart-switch">
+    <button class="chart-btn {{chartType === 'bar' ? 'active' : ''}}" bindtap="switchChartType">柱状图</button>
+    <button class="chart-btn {{chartType === 'pie' ? 'active' : ''}}" bindtap="switchChartType">饼状图</button>
+  </view>
+
   <canvas canvas-id="trendCanvas" class="chart-canvas"></canvas>
 
   <view class="analysis-box">
