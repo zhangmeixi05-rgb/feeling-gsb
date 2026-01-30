@@ -7,7 +7,25 @@
     </view>
   </view>
 
-  <canvas canvas-id="trendCanvas" class="chart-canvas"></canvas>
+  <view class="chart-switch">
+    <button class="switch-btn {{chartType === 'bar' ? 'active' : ''}}" bindtap="switchChart" data-type="bar">柱状图</button>
+    <button class="switch-btn {{chartType === 'pie' ? 'active' : ''}}" bindtap="switchChart" data-type="pie">饼状图</button>
+  </view>
+
+  <view class="chart-container">
+    <view class="empty-state" wx:if="{{hasNoData}}">
+      <text class="empty-text">本月暂无情绪记录</text>
+    </view>
+    <canvas canvas-id="trendCanvas" class="chart-canvas" wx:if="{{chartType === 'bar' && !hasNoData}}"></canvas>
+    <canvas canvas-id="pieCanvas" class="chart-canvas" wx:if="{{chartType === 'pie' && !hasNoData}}"></canvas>
+  </view>
+
+  <view class="legend" wx:if="{{chartType === 'pie' && !hasNoData}}">
+    <view class="legend-item" wx:for="{{emotionLabels}}" wx:key="index">
+      <view class="legend-color" style="background-color: {{pieColors[index]}};"></view>
+      <text class="legend-text">{{emotionTypes[index]}} {{item}}</text>
+    </view>
+  </view>
 
   <view class="analysis-box">
     <text class="analysis-text">{{analysisText}}</text>
