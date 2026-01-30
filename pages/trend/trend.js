@@ -5,7 +5,10 @@ Page({
     emotionTypes: ['😊', '😞', '😠', '😱', '😌'],
     emotionLabels: ['开心', '难过', '生气', '害怕', '平静'],
     emotionCounts: [0, 0, 0, 0, 0],
-    analysisText: ''
+    analysisText: '',
+    chartType: 'bar',
+    hasNoData: false,
+    pieColors: ['#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#A8E6CF']
   },
 
   onLoad() {
@@ -55,10 +58,8 @@ Page({
     const { currentYear, currentMonth, emotionTypes } = this.data;
     const counts = Array(emotionTypes.length).fill(0);
 
-    // 数据库中记录的日期字段格式假设为 yyyy-mm-dd 或类似，需要根据实际调整
     data.forEach(item => {
       if (!item.date || !item.emotion) return;
-      // 解析日期年月
       const dateParts = item.date.split('-');
       if (dateParts.length < 2) return;
       const year = parseInt(dateParts[0]);
@@ -72,44 +73,118 @@ Page({
     });
 
     const analysisText = this.generateAnalysis(counts);
+    const total = counts.reduce((a, b) => a + b, 0);
 
     this.setData({
       emotionCounts: counts,
-      analysisText
-    }, this.drawChart);
+      analysisText,
+      hasNoData: total === 0
+    }, this.drawCurrentChart);
+  },
+
+  drawCurrentChart() {
+    const { chartType } = this.data;
+    if (chartType === 'bar') {
+      this.drawChart();
+    } else {
+      this.drawPieChart();
+    }
   },
 
   drawChart() {
     const ctx = wx.createCanvasContext('trendCanvas', this);
 
-    const { emotionCounts, emotionTypes } = this.data;
+    const { emotionCounts, emotionTypes, emotionLabels } = this.data;
     const canvasWidth = 300;
-    const canvasHeight = 300;
-    const margin = 40;
-    const barWidth = 30;
-    const gap = 20;
+    const canvasHeight = 400;
+    const margin = 50;
+    const barWidth = 40;
+    const gap = 10;
     const maxCount = Math.max(...emotionCounts, 1);
+    const chartBottom = canvasHeight - 100;
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
     for (let i = 0; i < emotionCounts.length; i++) {
       const x = margin + i * (barWidth + gap);
-      const barHeight = (emotionCounts[i] / maxCount) * (canvasHeight - 2 * margin);
-      const y = canvasHeight - margin - barHeight;
+      const barHeight = (emotionCounts[i] / maxCount) * (chartBottom - margin);
+      const y = chartBottom - barHeight;
 
       ctx.setFillStyle('#7EC8E3');
       ctx.fillRect(x, y, barWidth, barHeight);
 
       ctx.setFillStyle('#000000');
       ctx.setFontSize(14);
-      ctx.fillText(emotionCounts[i], x + 5, y - 5);
+      ctx.setTextAlign('center');
+      ctx.fillText(emotionCounts[i], x + barWidth / 2, y - 8);
 
-      // 显示 emoji 表情
-      ctx.setFontSize(20);
-      ctx.fillText(emotionTypes[i], x + 5, canvasHeight - 10);
+      ctx.setFontSize(22);
+      ctx.fillText(emotionTypes[i], x + barWidth / 2, chartBottom + 30);
+
+      ctx.setFontSize(12);
+      ctx.setFillStyle('#666666');
+      ctx.fillText(emotionLabels[i], x + barWidth / 2, chartBottom + 50);
     }
 
     ctx.draw();
+  },
+
+  drawPieChart() {
+    const ctx = wx.createCanvasContext('pieCanvas', this);
+    const { emotionCounts, pieColors, emotionLabels } = this.data;
+    const canvasWidth = 300;
+    const canvasHeight = 350;
+    const centerX = canvasWidth / 2;
+    const centerY = 140;
+    const radius = 100;
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const total = emotionCounts.reduce((a, b) => a + b, 0);
+    if (total === 0) {
+      ctx.draw();
+      return;
+    }
+
+    let startAngle = -Math.PI / 2;
+
+    for (let i = 0; i < emotionCounts.length; i++) {
+      const count = emotionCounts[i];
+      if (count === 0) continue;
+
+      const angle = (count / total) * 2 * Math.PI;
+      const endAngle = startAngle + angle;
+
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.setFillStyle(pieColors[i]);
+      ctx.fill();
+
+      const midAngle = startAngle + angle / 2;
+      const textX = centerX + Math.cos(midAngle) * (radius * 0.7);
+      const textY = centerY + Math.sin(midAngle) * (radius * 0.7);
+
+      const percentage = ((count / total) * 100).toFixed(1) + '%';
+      ctx.setFillStyle('#FFFFFF');
+      ctx.setFontSize(14);
+      ctx.setTextAlign('center');
+      ctx.fillText(percentage, textX, textY);
+
+      startAngle = endAngle;
+    }
+
+    ctx.draw();
+  },
+
+  switchChart(e) {
+    const chartType = e.currentTarget.dataset.type;
+    this.setData({ chartType }, () => {
+      if (!this.data.hasNoData) {
+        this.drawCurrentChart();
+      }
+    });
   },
 
   generateAnalysis(counts) {
