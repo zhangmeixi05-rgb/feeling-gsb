@@ -5,7 +5,9 @@ Page({
     emotionTypes: ['😊', '😞', '😠', '😱', '😌'],
     emotionLabels: ['开心', '难过', '生气', '害怕', '平静'],
     emotionCounts: [0, 0, 0, 0, 0],
-    analysisText: ''
+    analysisText: '',
+    chartType: 'bar', // 'bar' 或 'pie'
+    hasData: true
   },
 
   onLoad() {
@@ -71,31 +73,56 @@ Page({
       }
     });
 
+    const total = counts.reduce((a, b) => a + b, 0);
+    const hasData = total > 0;
     const analysisText = this.generateAnalysis(counts);
 
     this.setData({
       emotionCounts: counts,
-      analysisText
+      analysisText,
+      hasData
     }, this.drawChart);
   },
 
   drawChart() {
+    const { chartType } = this.data;
+    
+    if (chartType === 'bar') {
+      this.drawBarChart();
+    } else if (chartType === 'pie') {
+      this.drawPieChart();
+    }
+  },
+
+  drawBarChart() {
     const ctx = wx.createCanvasContext('trendCanvas', this);
 
-    const { emotionCounts, emotionTypes } = this.data;
+    const { emotionCounts, emotionTypes, emotionLabels, hasData } = this.data;
     const canvasWidth = 300;
-    const canvasHeight = 300;
+    const canvasHeight = 450; // 增加高度以容纳标签
     const margin = 40;
     const barWidth = 30;
     const gap = 20;
-    const maxCount = Math.max(...emotionCounts, 1);
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
+    // 如果没有数据，显示空状态
+    if (!hasData) {
+      ctx.setFillStyle('#999999');
+      ctx.setFontSize(16);
+      ctx.fillText('本月无情绪记录', canvasWidth/2 - 60, canvasHeight/2);
+      ctx.draw();
+      return;
+    }
+
+    const maxCount = Math.max(...emotionCounts, 1);
+    // 调整图表区域高度，为底部标签留出更多空间
+    const chartHeight = canvasHeight - 100; // 为底部标签留出100px空间
+
     for (let i = 0; i < emotionCounts.length; i++) {
       const x = margin + i * (barWidth + gap);
-      const barHeight = (emotionCounts[i] / maxCount) * (canvasHeight - 2 * margin);
-      const y = canvasHeight - margin - barHeight;
+      const barHeight = (emotionCounts[i] / maxCount) * (chartHeight - margin);
+      const y = chartHeight - margin - barHeight;
 
       ctx.setFillStyle('#7EC8E3');
       ctx.fillRect(x, y, barWidth, barHeight);
@@ -104,12 +131,125 @@ Page({
       ctx.setFontSize(14);
       ctx.fillText(emotionCounts[i], x + 5, y - 5);
 
-      // 显示 emoji 表情
+      // 显示 emoji 表情，居中对齐
       ctx.setFontSize(20);
-      ctx.fillText(emotionTypes[i], x + 5, canvasHeight - 10);
+      ctx.setTextAlign('center');
+      ctx.fillText(emotionTypes[i], x + barWidth/2, chartHeight - 50);
+      
+      // 显示情绪标签，居中对齐
+      ctx.setFontSize(12);
+      ctx.fillText(emotionLabels[i], x + barWidth/2, chartHeight - 25);
+      
+      // 重置文本对齐方式
+      ctx.setTextAlign('left');
     }
 
     ctx.draw();
+  },
+
+  drawPieChart() {
+    const ctx = wx.createCanvasContext('trendCanvas', this);
+    const { emotionCounts, emotionTypes, emotionLabels, hasData } = this.data;
+    
+    const canvasWidth = 300;
+    const canvasHeight = 450; // 进一步增加高度以容纳图例
+    const centerX = canvasWidth / 2;
+    const centerY = canvasHeight / 2 - 50; // 进一步上移饼图为图例留出更多空间
+    const radius = 80; // 进一步减小半径
+    
+    // 计算总数
+    const total = emotionCounts.reduce((a, b) => a + b, 0);
+    
+    // 如果没有数据，显示空状态
+    if (!hasData || total === 0) {
+      ctx.setFillStyle('#999999');
+      ctx.setFontSize(16);
+      ctx.fillText('本月无情绪记录', centerX - 60, centerY);
+      ctx.draw();
+      return;
+    }
+    
+    // 定义颜色
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7'];
+    
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    
+    // 绘制饼图
+    let currentAngle = -Math.PI / 2; // 从顶部开始
+    
+    for (let i = 0; i < emotionCounts.length; i++) {
+      if (emotionCounts[i] === 0) continue;
+      
+      const percentage = emotionCounts[i] / total;
+      const angle = percentage * 2 * Math.PI;
+      
+      // 绘制扇形
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + angle);
+      ctx.closePath();
+      ctx.setFillStyle(colors[i]);
+      ctx.fill();
+      
+      // 绘制百分比文本
+      const textAngle = currentAngle + angle / 2;
+      const textX = centerX + Math.cos(textAngle) * (radius * 0.7);
+      const textY = centerY + Math.sin(textAngle) * (radius * 0.7);
+      
+      ctx.setFillStyle('#FFFFFF');
+      ctx.setFontSize(14);
+      ctx.fillText(`${(percentage * 100).toFixed(1)}%`, textX - 15, textY);
+      
+      currentAngle += angle;
+    }
+    
+    // 绘制图例
+    let legendY = canvasHeight - 100; // 为图例留出更多空间
+    let legendX = 20;
+    let legendItems = [];
+    
+    // 先收集有数据的情绪类型
+    for (let i = 0; i < emotionTypes.length; i++) {
+      if (emotionCounts[i] > 0) {
+        legendItems.push({
+          type: emotionTypes[i],
+          label: emotionLabels[i],
+          color: colors[i],
+          count: emotionCounts[i],
+          percentage: ((emotionCounts[i] / total) * 100).toFixed(1)
+        });
+      }
+    }
+    
+    // 绘制图例项
+    legendItems.forEach((item, index) => {
+      // 调整图例位置，每行最多2个以确保清晰显示
+      if (index > 0 && index % 2 === 0) {
+        legendY += 30;
+        legendX = 20;
+      }
+      
+      // 绘制颜色块
+      ctx.setFillStyle(item.color);
+      ctx.fillRect(legendX, legendY, 15, 15);
+      
+      // 绘制emoji和标签
+      ctx.setFillStyle('#000000');
+      ctx.setFontSize(12);
+      ctx.fillText(`${item.type} ${item.label}(${item.percentage}%)`, legendX + 20, legendY + 12);
+      
+      legendX += 140; // 增加间距以容纳更长的文本
+    });
+    
+    ctx.draw();
+  },
+
+  switchChartType() {
+    const { chartType } = this.data;
+    const newChartType = chartType === 'bar' ? 'pie' : 'bar';
+    this.setData({
+      chartType: newChartType
+    }, this.drawChart);
   },
 
   generateAnalysis(counts) {
