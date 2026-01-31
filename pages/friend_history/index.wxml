@@ -1,0 +1,60 @@
+<view class="container">
+  <view class="header">
+    <text class="title">申请历史</text>
+  </view>
+
+  <view class="tab-bar">
+    <view class="tab {{activeTab === 'all' ? 'active' : ''}}" bindtap="switchTab" data-tab="all">
+      <text class="tab-text">全部</text>
+    </view>
+    <view class="tab {{activeTab === 'sent' ? 'active' : ''}}" bindtap="switchTab" data-tab="sent">
+      <text class="tab-text">发出的</text>
+    </view>
+    <view class="tab {{activeTab === 'received' ? 'active' : ''}}" bindtap="switchTab" data-tab="received">
+      <text class="tab-text">收到的</text>
+    </view>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="loading">
+      <text>加载中...</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{getFilteredList().length === 0}}">
+    <view class="empty-state">
+      <text class="empty-text">暂无申请记录</text>
+    </view>
+  </block>
+
+  <block wx:else>
+    <block wx:for="{{getFilteredList()}}" wx:key="_id">
+      <view class="history-item">
+        <view class="item-main">
+          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+          <view class="item-info">
+            <text class="nickname">{{item.nickName}}</text>
+            <view class="reason-row">
+              <text class="type-tag">{{item.type === 'sent' ? '申请理由' : '验证消息'}}</text>
+              <text class="reason">{{item.reason}}</text>
+            </view>
+            <view class="status-row">
+              <text class="status {{item.isAgree === true ? 'accepted' : (item.isAgree === false ? 'rejected' : 'pending')}}">
+                {{item.statusText}}
+              </text>
+            </view>
+          </view>
+        </view>
+        <view class="item-actions">
+          <block wx:if="{{item.type === 'sent' && item.isAgree === false}}">
+            <button class="action-btn edit" bindtap="editRequest" data-request="{{item}}">修改</button>
+          </block>
+          <block wx:if="{{item.type === 'received' && item.isAgree === false}}">
+            <button class="action-btn accept" bindtap="acceptRequest" data-request="{{item}}">接受</button>
+            <button class="action-btn reject" bindtap="rejectRequest" data-request="{{item}}">拒绝</button>
+          </block>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

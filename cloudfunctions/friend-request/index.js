@@ -13,17 +13,20 @@ exports.main = async (event, context) => {
   }
 
   try {
+    const _ = db.command;
     const res = await db.collection('fellow')
       .where({
         friendId: userId,
-        isAgree: false
+        isAgree: _.neq(true)
       })
       .get();
 
-      return {
-        success: true,
-        data: res.data // 而不是 requests
-      };
+    const pendingList = res.data.filter(item => item.isAgree !== false);
+
+    return {
+      success: true,
+      data: pendingList
+    };
       
   } catch (error) {
     return {

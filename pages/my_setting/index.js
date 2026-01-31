@@ -4,14 +4,29 @@ Page({
     searchResult: null,
     userInfo: {},
     friends: [],
-    newFriendRequests: []
+    newFriendRequests: [],
+    loading: false
   },
+
+  isLoading: false,
+  lastLoadTime: 0,
+  MIN_LOAD_INTERVAL: 2000,
 
   onLoad() {
     const userInfo = wx.getStorageSync('userInfo') || {};
     this.setData({
       userInfo: userInfo
     });
+    this.loadFriendsFromCloud();
+    this.loadFriendRequests();
+  },
+
+  onShow() {
+    const now = Date.now();
+    if (now - this.lastLoadTime < this.MIN_LOAD_INTERVAL) {
+      return;
+    }
+    this.lastLoadTime = now;
     this.loadFriendsFromCloud();
     this.loadFriendRequests();
   },
@@ -139,9 +154,11 @@ Page({
     const userInfo = this.data.userInfo;
     if (!userInfo || !userInfo._id) return;
   
+    this.setData({ loading: true });
+  
     const db = wx.cloud.database();
     db.collection('friend')
-      .where({ userId: userInfo._id })  // 查询当前用户的所有好友
+      .where({ userId: userInfo._id })
       .get()
       .then(res => {
         const friendList = res.data.map(item => ({
@@ -154,14 +171,15 @@ Page({
         const ownInfo = { id: userInfo.studentId, avatarUrl: userInfo.avatarUrl, nickName: '我' };
   
         this.setData({
-          friends: [systemInfo, ownInfo, ...friendList]
+          friends: [systemInfo, ownInfo, ...friendList],
+          loading: false
         });
   
-        // 可选：同步本地缓存
         wx.setStorageSync('friends', friendList);
       })
       .catch(err => {
         console.error('加载好友列表失败', err);
+        this.setData({ loading: false });
         wx.showToast({ title: '加载好友失败', icon: 'none' });
       });
   },
@@ -193,6 +211,12 @@ Page({
   navigateToNewFriends() {
     wx.navigateTo({
       url: '/pages/newfriends/index'
+    });
+  },
+
+  navigateToFriendHistory() {
+    wx.navigateTo({
+      url: '/pages/friend_history/index'
     });
   }
 });

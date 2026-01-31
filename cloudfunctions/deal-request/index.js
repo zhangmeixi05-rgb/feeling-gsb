@@ -12,6 +12,14 @@ exports.main = async (event, context) => {
   }
 
   try {
+    const requestDoc = await db.collection('fellow').doc(requestId).get();
+    if (!requestDoc.data) {
+      return { success: false, message: '申请记录不存在' };
+    }
+    const requestData = requestDoc.data;
+    const reason = requestData.reason || '';
+    const requesterId = requestData.userId;
+
     console.log('🔄 正在更新 fellow 表');
     await db.collection('fellow').doc(requestId).update({
       data: {
@@ -50,6 +58,40 @@ exports.main = async (event, context) => {
           }
         });
       }
+
+      console.log('💬 发送系统消息到聊天');
+      const chat_id = [userId, requesterId].sort().join('_');
+      const systemMessage = {
+        from: 'system',
+        content: `我们已经成为好友了，快来聊天吧！\n申请理由：${reason}`,
+        type: 'system',
+        time: new Date().toLocaleTimeString(),
+        avatar: '/img/xtxx.jpg'
+      };
+      
+      const chatCol = db.collection('chat');
+      const chatExist = await chatCol.where({ chat_id }).get();
+      if (chatExist.data.length > 0) {
+        await chatCol.where({ chat_id }).update({
+          data: {
+            list: db.command.push(systemMessage)
+          }
+        });
+      } else {
+        await chatCol.add({
+          data: {
+            chat_id: chat_id,
+            list: [systemMessage]
+          }
+        });
+      }
+
+      console.log('🗑️ 删除两人之间的所有申请记录');
+      const _ = db.command;
+      await db.collection('fellow').where(_.or([
+        { userId: userId, friendId: friendId },
+        { userId: friendId, friendId: userId }
+      ])).remove();
     }
 
     console.log('✅ 操作成功');
