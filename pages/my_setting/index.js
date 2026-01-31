@@ -4,13 +4,16 @@ Page({
     searchResult: null,
     userInfo: {},
     friends: [],
-    newFriendRequests: []
+    newFriendRequests: [],
+    loading: false,
+    refreshing: false
   },
 
   onLoad() {
     const userInfo = wx.getStorageSync('userInfo') || {};
     this.setData({
-      userInfo: userInfo
+      userInfo: userInfo,
+      loading: true
     });
     this.loadFriendsFromCloud();
     this.loadFriendRequests();
@@ -121,6 +124,8 @@ Page({
             success: res => {
               if (res.result && res.result.success) {
                 wx.showToast({ title: '申请已发送', icon: 'success' });
+                // 刷新好友请求列表
+                this.loadFriendRequests();
               } else {
                 wx.showToast({ title: res.result.message || '申请失败', icon: 'none' });
               }
@@ -154,7 +159,9 @@ Page({
         const ownInfo = { id: userInfo.studentId, avatarUrl: userInfo.avatarUrl, nickName: '我' };
   
         this.setData({
-          friends: [systemInfo, ownInfo, ...friendList]
+          friends: [systemInfo, ownInfo, ...friendList],
+          loading: false,
+          refreshing: false
         });
   
         // 可选：同步本地缓存
@@ -163,6 +170,10 @@ Page({
       .catch(err => {
         console.error('加载好友列表失败', err);
         wx.showToast({ title: '加载好友失败', icon: 'none' });
+        this.setData({
+          loading: false,
+          refreshing: false
+        });
       });
   },
   
@@ -194,5 +205,28 @@ Page({
     wx.navigateTo({
       url: '/pages/newfriends/index'
     });
+  },
+
+  navigateToHistory() {
+    wx.navigateTo({
+      url: '/pages/friend-history/index'
+    });
+  },
+
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.setData({ refreshing: true });
+    this.loadFriendsFromCloud();
+    this.loadFriendRequests();
+    wx.stopPullDownRefresh();
+  },
+
+  // 页面显示时刷新数据
+  onShow() {
+    // 如果不是第一次加载，则刷新好友列表
+    if (this.data.friends.length > 0) {
+      this.loadFriendsFromCloud();
+      this.loadFriendRequests();
+    }
   }
 });
