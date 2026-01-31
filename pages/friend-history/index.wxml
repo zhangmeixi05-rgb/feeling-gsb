@@ -1,0 +1,77 @@
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading">加载中...</view>
+  </view>
+  
+  <!-- 主内容 -->
+  <view wx:else>
+    <!-- 标签页切换 -->
+    <view class="tab-bar">
+      <view class="tab-item {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-tab="0">
+        发出的申请
+      </view>
+      <view class="tab-item {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-tab="1">
+        收到的申请
+      </view>
+    </view>
+
+    <!-- 发出的申请 -->
+    <view wx:if="{{currentTab === 0}}" class="request-list">
+      <block wx:if="{{sentRequests.length > 0}}">
+        <view class="request-item" wx:for="{{sentRequests}}" wx:key="_id">
+          <view class="user-info">
+            <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+            <view class="user-details">
+              <text class="nickname">{{item.nickName}}</text>
+              <text class="time">{{item.timestamp}}</text>
+            </view>
+          </view>
+          <view class="request-content">
+            <text class="reason">申请理由：{{item.reason || '无'}}</text>
+          </view>
+          <view class="status-container">
+            <text class="status {{item.isAgree === true ? 'approved' : (item.isAgree === false ? 'rejected' : 'pending')}}">
+              {{item.isAgree === true ? '已通过' : (item.isAgree === false ? '已拒绝' : '待处理')}}
+            </text>
+            <button wx:if="{{item.isAgree === false}}" 
+                    class="resend-btn" 
+                    bindtap="resendRequest" 
+                    data-request="{{item}}">
+              重新申请
+            </button>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="empty-state">
+        <text>暂无发出的申请</text>
+      </view>
+    </view>
+
+    <!-- 收到的申请 -->
+    <view wx:if="{{currentTab === 1}}" class="request-list">
+      <block wx:if="{{receivedRequests.length > 0}}">
+        <view class="request-item" wx:for="{{receivedRequests}}" wx:key="_id">
+          <view class="user-info">
+            <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+            <view class="user-details">
+              <text class="nickname">{{item.nickName}}</text>
+              <text class="time">{{item.timestamp}}</text>
+            </view>
+          </view>
+          <view class="request-content">
+            <text class="reason">申请理由：{{item.reason || '无'}}</text>
+          </view>
+          <view class="status-container">
+            <text class="status {{item.isAgree === true ? 'approved' : (item.isAgree === false ? 'rejected' : 'pending')}}">
+              {{item.isAgree === true ? '已通过' : (item.isAgree === false ? '已拒绝' : '待处理')}}
+            </text>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="empty-state">
+        <text>暂无收到的申请</text>
+      </view>
+    </view>
+  </view>
+</view>

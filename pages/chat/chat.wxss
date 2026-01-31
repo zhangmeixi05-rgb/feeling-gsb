@@ -26,6 +26,21 @@ page {
   margin-right: 5px; /* 调整 message-item 右边距 */
 }
 
+.message-item.system {
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.system-message {
+  font-size: 24rpx;
+  color: #999;
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  max-width: 80%;
+  text-align: center;
+}
+
 .message-item.self {
   justify-content: flex-end; /* 调整自己发送的消息居右显示 */
 }

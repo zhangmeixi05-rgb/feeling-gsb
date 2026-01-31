@@ -6,40 +6,139 @@ background: #E0EEEE;
 }
 .container {
   padding: 10px;
+  width: 750rpx;
+  height: 1204rpx;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.loading {
+  color: #666;
+  font-size: 16px;
 }
 
 .search-bar {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 20rpx;
+  padding: 0 20rpx;
 }
 
-input {
+.search-bar input {
   flex: 1;
-  padding: 5px;
+  padding: 10rpx;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 8rpx;
+  background-color: #fff;
 }
 
-button {
-  margin-left: 10px;
-  padding: 5px 10px;
+.search-bar button {
+  margin-left: 20rpx;
+  padding: 10rpx 20rpx;
+  background-color: #79CDCD;
+  color: white;
+  border-radius: 8rpx;
+  font-size: 28rpx;
 }
 
-.search-result, .friend-item {
+.search-result {
   display: flex;
   align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+  padding: 20rpx;
+  margin: 0 20rpx 20rpx;
+  background-color: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+.new-friends {
+  margin-bottom: 20rpx;
+  padding: 0 20rpx;
+}
+
+.new-friends text:first-child {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-bottom: 4rpx solid #5F9EA0;
+  color: #53868B;
+  margin-bottom: 20rpx;
+  padding-bottom: 10rpx;
+}
+
+.history-link {
+  color: #79CDCD;
+  font-size: 28rpx;
+  text-align: right;
+  margin-bottom: 20rpx;
+}
+
+.new-friend-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  margin-bottom: 10rpx;
+  background-color: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+.friends-list {
+  padding: 0 20rpx;
+}
+
+.friends-list text {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-bottom: 4rpx solid #5F9EA0;
+  color: #53868B;
+  margin-bottom: 20rpx;
+  padding-bottom: 10rpx;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  margin-bottom: 10rpx;
+  background-color: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+.friend-item view {
+  display: flex;
+  align-items: center;
+  flex: 1;
 }
 
 .avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 25px;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  margin-right: 20rpx;
 }
 
 .nickname {
-  margin-left: 10px;
-  font-size: 16px;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.friend-item button {
+  padding: 8rpx 16rpx;
+  background-color: #ff4d4f;
+  color: white;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
 }

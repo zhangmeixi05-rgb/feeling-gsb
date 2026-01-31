@@ -1,7 +1,12 @@
 <view class="container">
   <view class="messages">
     <block wx:for="{{messages}}" wx:key="time">
-      <view class="message-item self" wx:if="{{item.from === userInfo.nickName}}">
+      <!-- 系统消息 -->
+      <view class="message-item system" wx:if="{{item.type === 'system'}}">
+        <text class="system-message">{{item.content}}</text>
+      </view>
+      <!-- 自己发送的消息 -->
+      <view class="message-item self" wx:elif="{{item.from === userInfo.nickName}}">
         <block wx:if="{{item.type === 'text'}}">
           <text class="message-text right">{{item.content}}</text>
         </block>
@@ -10,6 +15,7 @@
         </block>
         <image class="avatar right" src="{{item.avatar}}" />
       </view>
+      <!-- 好友发送的消息 -->
       <view class="message-item" wx:else>
         <image class="avatar left" src="{{item.avatar}}" />
         <block wx:if="{{item.type === 'text'}}">

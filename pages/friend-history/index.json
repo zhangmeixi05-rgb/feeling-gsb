@@ -1,0 +1,6 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "好友申请记录",
+  "navigationBarBackgroundColor": "#79CDCD",
+  "enablePullDownRefresh": true
+}
