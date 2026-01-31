@@ -33,7 +33,6 @@ Page({
     });
   },
 
-  // 接受好友请求
   acceptRequest(e) {
     const request = e.currentTarget.dataset.request;
     const { _id: requestId, userId: requesterId, avatarUrl, nickName } = request;
@@ -58,14 +57,10 @@ Page({
       success: res => {
         if (res.result && res.result.success) {
           wx.showToast({ title: '添加成功', icon: 'success' });
-          this.loadFriendRequests();
 
-          // 刷新我的好友页面
-          const pages = getCurrentPages();
-          const mySettingPage = pages.find(p => p.route === 'pages/my_setting/index');
-          if (mySettingPage) {
-            mySettingPage.loadFriends();
-          }
+          setTimeout(() => {
+            wx.navigateBack();
+          }, 1500);
         } else {
           wx.showToast({ title: res.result.message || '添加失败', icon: 'none' });
         }

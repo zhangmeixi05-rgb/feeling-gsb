@@ -1,22 +1,32 @@
 <view class="container">
-  <block wx:for="{{newFriendRequests}}" wx:key="userId">
-    <view class="friend-request-item">
-      <view class="avatar-container">
-        <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
-      </view>
-      <view class="nickname-container">
-        <text class="nickname">{{item.nickName}}</text>
-      </view>
-      <view class="reason-container">
-        <view class="form-item" style="color:#666;text-align: center;font-size: 28rpx">
-          验证消息：
-          <text class="reason">{{item.reason}}</text>
+  <view class="header">
+    <text class="title">好友申请</text>
+  </view>
+  
+  <block wx:if="{{newFriendRequests.length === 0}}">
+    <view class="empty-state">
+      <text class="empty-text">暂无新的好友申请</text>
+    </view>
+  </block>
+
+  <block wx:else>
+    <block wx:for="{{newFriendRequests}}" wx:key="userId">
+      <view class="friend-request-item">
+        <view class="request-main">
+          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+          <view class="request-info">
+            <text class="nickname">{{item.nickName}}</text>
+            <view class="reason-box">
+              <text class="reason-label">验证消息：</text>
+              <text class="reason">{{item.reason}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="button-container">
+          <button bindtap="acceptRequest" data-request="{{item}}" class="action-button accept">接受</button>
+          <button bindtap="rejectRequest" data-request="{{item}}" class="action-button reject">拒绝</button>
         </view>
       </view>
-      <view class="button-container">
-        <button bindtap="acceptRequest" data-request="{{item}}" class="action-button" style="background-color:#DDA0DD ;color:white">接受</button>
-        <button bindtap="rejectRequest" data-request="{{item}}" class="action-button" style="background-color:#B0C4DE ;color:white">拒绝</button>
-      </view>
-    </view>
+    </block>
   </block>
 </view>
