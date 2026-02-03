@@ -1,6 +1,6 @@
 {
   "usingComponents": {},
   "navigationBarTitleText": "我的好友",
-  "navigationBarBackgroundColor": "#D1EEEE"
-
+  "navigationBarBackgroundColor": "#D1EEEE",
+  "enablePullDownRefresh": true
 }

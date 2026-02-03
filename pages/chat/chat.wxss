@@ -18,6 +18,24 @@ page {
   width: 100%;
 }
 
+/* 系统消息样式 */
+.system-message {
+  display: flex;
+  justify-content: center;
+  margin: 20rpx 0;
+}
+
+.system-text {
+  background: rgba(0, 0, 0, 0.1);
+  color: #666;
+  font-size: 24rpx;
+  padding: 16rpx 30rpx;
+  border-radius: 16rpx;
+  max-width: 80%;
+  text-align: center;
+  line-height: 1.6;
+}
+
 .message-item {
   display: flex;
   align-items: center;

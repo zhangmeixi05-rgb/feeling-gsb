@@ -13,18 +13,19 @@ exports.main = async (event, context) => {
   }
 
   try {
+    // 只获取待处理的请求（status: 'pending'）
     const res = await db.collection('fellow')
       .where({
         friendId: userId,
-        isAgree: false
+        status: 'pending'
       })
       .get();
 
       return {
         success: true,
-        data: res.data // 而不是 requests
+        data: res.data
       };
-      
+
   } catch (error) {
     return {
       success: false,

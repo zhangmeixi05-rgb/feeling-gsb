@@ -1,45 +1,168 @@
 page {
-  /*设置底部安全距离*/
-padding-bottom: calc(constant(safe-area-inset-bottom) + 170rpx);
-padding-bottom: calc(env(safe-area-inset-bottom) + 170rpx);
-background: #E0EEEE;
-}
-.container {
-  padding: 10px;
+  background: #E0EEEE;
+  min-height: 100vh;
 }
 
+.container {
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+/* 搜索栏 */
 .search-bar {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 20rpx;
+  background: #fff;
+  padding: 20rpx;
+  border-radius: 16rpx;
 }
 
-input {
+.search-bar input {
   flex: 1;
-  padding: 5px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 20rpx;
+  border: 2rpx solid #ddd;
+  border-radius: 8rpx;
+  font-size: 28rpx;
 }
 
-button {
-  margin-left: 10px;
-  padding: 5px 10px;
+.search-btn {
+  margin-left: 20rpx;
+  padding: 20rpx 40rpx;
+  background: #79CDCD;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 28rpx;
 }
 
-.search-result, .friend-item {
+/* 搜索结果 */
+.search-result {
   display: flex;
   align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+  padding: 20rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 区块样式 */
+.section {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #53868B;
+}
+
+.section-arrow {
+  font-size: 32rpx;
+  color: #999;
+}
+
+.friend-count {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 新的朋友预览 */
+.new-friends-section {
+  padding: 20rpx 0;
+}
+
+.new-friends-preview {
+  padding: 20rpx 30rpx;
+}
+
+.request-preview-list {
+  display: flex;
+  align-items: center;
+}
+
+.preview-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: -20rpx;
+  border: 4rpx solid #fff;
+}
+
+.request-count {
+  margin-left: 40rpx;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.no-request {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 好友列表 */
+.friends-section {
+  padding-bottom: 20rpx;
+}
+
+.friends-list {
+  padding: 0 20rpx;
+}
+
+.friend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.friend-item:last-child {
+  border-bottom: none;
+}
+
+.friend-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
 }
 
 .avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 25px;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
 }
 
 .nickname {
-  margin-left: 10px;
-  font-size: 16px;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.delete-btn {
+  padding: 10rpx 30rpx;
+  background: #ff4d4f;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 40rpx;
+  color: #999;
+  font-size: 28rpx;
 }

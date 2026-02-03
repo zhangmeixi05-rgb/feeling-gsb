@@ -17,7 +17,8 @@ exports.main = async (event, context) => {
     const [existRequest, existFriend] = await Promise.all([
       db.collection('fellow').where({
         userId,
-        friendId
+        friendId,
+        status: _.neq('rejected') // 忽略已拒绝的申请，允许重新申请
       }).get(),
 
       db.collection('friend').where({
@@ -43,7 +44,7 @@ exports.main = async (event, context) => {
         nickName,      // 申请人昵称（用于展示）
         avatarUrl,     // 申请人头像
         timestamp: new Date(),
-        isAgree: false // 是否同意，初始为 false
+        status: 'pending' // 状态：pending(待处理), accepted(已通过), rejected(已拒绝)
       }
     });
 
