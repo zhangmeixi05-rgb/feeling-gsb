@@ -11,12 +11,81 @@ page {
   align-items: center;
 }
 
+/* 标签切换样式 */
+.tab-container {
+  display: flex;
+  width: 100%;
+  background: #fff;
+  border-bottom: 2rpx solid #eee;
+  margin-bottom: 20rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 30rpx 0;
+  font-size: 30rpx;
+  color: #666;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #DDA0DD;
+  font-weight: bold;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 4rpx;
+  background: #DDA0DD;
+}
+
+.badge {
+  display: inline-block;
+  background: #ff4757;
+  color: #fff;
+  font-size: 22rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  margin-left: 10rpx;
+  padding: 0 8rpx;
+}
+
+.request-list {
+  width: 100%;
+}
+
+.section-title {
+  font-size: 28rpx;
+  color: #999;
+  padding: 20rpx 30rpx;
+  background: #f5f5f5;
+}
+
 .friend-request-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-bottom: 20rpx;
   width: 100%;
+  background: #fff;
+  padding: 20rpx 0;
+}
+
+.friend-request-item.history-item {
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 20rpx 30rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+  margin-bottom: 0;
 }
 
 .avatar-container {
@@ -27,10 +96,21 @@ page {
   align-items: center;
 }
 
+.history-item .avatar-container {
+  width: 100rpx;
+  height: 100rpx;
+  margin-right: 20rpx;
+}
+
 .avatar {
   width: 200rpx;
   height: 200rpx;
   border-radius: 50%;
+}
+
+.history-item .avatar {
+  width: 100rpx;
+  height: 100rpx;
 }
 
 .nickname-container {
@@ -41,6 +121,31 @@ page {
   text-align: center;
   font-size: 32rpx;
   font-weight: bold;
+}
+
+.history-item .nickname {
+  text-align: left;
+  font-size: 30rpx;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.info-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-container .reason {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.info-container .time {
+  font-size: 24rpx;
+  color: #999;
 }
 
 .reason-container {
@@ -66,4 +171,46 @@ page {
   height: 60rpx;
   font-size: 28rpx;
   margin: 0 10rpx;
+}
+
+.status-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.status {
+  font-size: 26rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 10rpx;
+}
+
+.status-accepted {
+  color: #52c41a;
+  background: #f6ffed;
+}
+
+.status-rejected {
+  color: #ff4d4f;
+  background: #fff1f0;
+}
+
+.status-pending {
+  color: #faad14;
+  background: #fffbe6;
+}
+
+.edit-button {
+  background: #DDA0DD;
+  color: #fff;
+  font-size: 24rpx;
+  margin: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 0;
+  color: #999;
+  font-size: 28rpx;
 }

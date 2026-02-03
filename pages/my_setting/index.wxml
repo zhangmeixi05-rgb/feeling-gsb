@@ -1,9 +1,11 @@
-<view class="container" style="width: 750rpx; height: 1204rpx; display: flex; box-sizing: border-box">
+<view class="container">
+  <!-- 搜索栏 -->
   <view class="search-bar">
     <input type="text" placeholder="搜索好友" value="{{searchQuery}}" bindinput="onSearchInput" />
-    <button bindtap="searchFriend" style="width: 186rpx; height: 64rpx; background: #79CDCD; color: white;">搜索</button>
+    <button bindtap="searchFriend" class="search-btn">搜索</button>
   </view>
 
+  <!-- 搜索结果 -->
   <block wx:if="{{searchResult}}">
     <view class="search-result" bindtap="addFriend" data-user="{{searchResult}}">
       <image class="avatar" src="{{searchResult.avatarUrl}}" mode="aspectFill"></image>
@@ -11,26 +13,51 @@
     </view>
   </block>
 
-  <view class="new-friends" style="position: relative; left: -216rpx; top: -225rpx">
-    <text style="font-size: 36rpx; font-weight: bold; border-bottom: 4rpx solid #5F9EA0; color: #53868B; position: relative; left: 0rpx; top: 75rpx">新的朋友</text>
-    <block wx:for="{{newFriendRequests}}" wx:key="userId">
-      <view class="new-friend-item" bindtap="navigateToNewFriends" data-id="{{item.userId}}">
-        <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill" style="width: 97rpx; height: 95rpx; display: inline-block; box-sizing: border-box; position: relative; left: 131rpx; top: 126rpx"></image>
-        <text class="nickname" style="position: relative; left: 112rpx; top: 91rpx">{{item.nickName}}</text>
-      </view>
-    </block>
+  <!-- 新的朋友入口 -->
+  <view class="section new-friends-section" bindtap="navigateToNewFriends">
+    <view class="section-header">
+      <text class="section-title">新的朋友</text>
+      <text class="section-arrow">></text>
+    </view>
+    <view class="new-friends-preview">
+      <block wx:if="{{newFriendRequests.length > 0}}">
+        <view class="request-preview-list">
+          <block wx:for="{{newFriendRequests}}" wx:key="_id">
+            <image class="preview-avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+          </block>
+          <text class="request-count">{{newFriendRequests.length}}个好友申请</text>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="no-request">查看好友申请历史记录</text>
+      </block>
+    </view>
   </view>
 
-  <view class="friends-list" style="position: relative; left: -8rpx; top: -110rpx">
-    <text style="font-size: 36rpx; font-weight: bold; border-bottom: 4rpx solid #5F9EA0; color: #53868B; position: relative; left: -18rpx; top: 43rpx">好友列表</text>
-    <block wx:for="{{friends}}" wx:key="id">
-      <view class="friend-item" style="position: relative; left: -144rpx; top: 74rpx">
-        <view bindtap="navigateToChat" data-id="{{item.id}}" data-nickname="{{item.nickName}}" style="position: relative; left: 100rpx; top: 1rpx">
-          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
-          <text class="nickname" style="color: #53868B">{{item.nickName}}</text>
+  <!-- 好友列表 -->
+  <view class="section friends-section">
+    <view class="section-header">
+      <text class="section-title">好友列表</text>
+      <text class="friend-count">共{{friends.length - 2}}位好友</text>
+    </view>
+    <view class="friends-list">
+      <block wx:for="{{friends}}" wx:key="id">
+        <view class="friend-item">
+          <view class="friend-info" bindtap="navigateToChat" data-id="{{item.id}}" data-nickname="{{item.nickName}}">
+            <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+            <text class="nickname">{{item.nickName}}</text>
+          </view>
+          <button wx:if="{{item.id !== 'system' && item.id !== userInfo.studentId}}" 
+                  class="delete-btn" 
+                  bindtap="deleteFriend" 
+                  data-id="{{item.id}}">删除</button>
         </view>
-        <button wx:if="{{item.id !== 'system' && item.id !== userInfo.studentId}}" bindtap="deleteFriend" data-id="{{item.id}}" style="position: relative; left: 216rpx; top: 1rpx">删除好友</button>
-      </view>
-    </block>
+      </block>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading">
+    <text>加载中...</text>
   </view>
 </view>

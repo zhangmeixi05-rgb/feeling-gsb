@@ -1,22 +1,103 @@
 <view class="container">
-  <block wx:for="{{newFriendRequests}}" wx:key="userId">
-    <view class="friend-request-item">
-      <view class="avatar-container">
-        <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
-      </view>
-      <view class="nickname-container">
-        <text class="nickname">{{item.nickName}}</text>
-      </view>
-      <view class="reason-container">
-        <view class="form-item" style="color:#666;text-align: center;font-size: 28rpx">
-          验证消息：
-          <text class="reason">{{item.reason}}</text>
-        </view>
-      </view>
-      <view class="button-container">
-        <button bindtap="acceptRequest" data-request="{{item}}" class="action-button" style="background-color:#DDA0DD ;color:white">接受</button>
-        <button bindtap="rejectRequest" data-request="{{item}}" class="action-button" style="background-color:#B0C4DE ;color:white">拒绝</button>
-      </view>
+  <!-- 标签切换 -->
+  <view class="tab-container">
+    <view class="tab-item {{activeTab === 'pending' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending">
+      待处理
+      <text wx:if="{{newFriendRequests.length > 0}}" class="badge">{{newFriendRequests.length}}</text>
     </view>
-  </block>
+    <view class="tab-item {{activeTab === 'history' ? 'active' : ''}}" bindtap="switchTab" data-tab="history">
+      历史记录
+    </view>
+  </view>
+
+  <!-- 待处理列表 -->
+  <view wx:if="{{activeTab === 'pending'}}" class="request-list">
+    <block wx:if="{{newFriendRequests.length > 0}}">
+      <block wx:for="{{newFriendRequests}}" wx:key="_id">
+        <view class="friend-request-item">
+          <view class="avatar-container">
+            <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+          </view>
+          <view class="nickname-container">
+            <text class="nickname">{{item.nickName}}</text>
+          </view>
+          <view class="reason-container">
+            <view class="form-item">
+              验证消息：
+              <text class="reason">{{item.reason}}</text>
+            </view>
+          </view>
+          <view class="button-container">
+            <button bindtap="acceptRequest" data-request="{{item}}" class="action-button accept">接受</button>
+            <button bindtap="rejectRequest" data-request="{{item}}" class="action-button reject">拒绝</button>
+          </view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty-state">
+      <text>暂无待处理的好友申请</text>
+      <text class="empty-tip">点击"历史记录"查看已处理的申请</text>
+    </view>
+  </view>
+
+  <!-- 历史记录列表 -->
+  <view wx:if="{{activeTab === 'history'}}" class="request-list">
+    <!-- 发出的申请 -->
+    <view class="section-title">我发出的申请</view>
+    <block wx:if="{{sentRequests.length > 0}}">
+      <block wx:for="{{sentRequests}}" wx:key="_id">
+        <view class="friend-request-item history-item">
+          <view class="avatar-container">
+            <image class="avatar" src="{{item.displayAvatar}}" mode="aspectFill"></image>
+          </view>
+          <view class="info-container">
+            <text class="nickname">{{item.displayName}}</text>
+            <text class="reason">{{item.reason}}</text>
+            <text class="time">{{item.timestamp}}</text>
+          </view>
+          <view class="status-container">
+            <text class="status {{item.status === 'accepted' ? 'status-accepted' : (item.status === 'rejected' ? 'status-rejected' : 'status-pending')}}">
+              {{item.status === 'accepted' ? '已通过' : (item.status === 'rejected' ? '已拒绝' : '待处理')}}
+            </text>
+            <!-- 已拒绝的申请可以修改 -->
+            <button wx:if="{{item.status === 'rejected'}}" 
+                    bindtap="editRejectedRequest" 
+                    data-request="{{item}}" 
+                    class="edit-button"
+                    size="mini">
+              重新申请
+            </button>
+          </view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty-state">
+      <text>暂无发出的申请</text>
+    </view>
+
+    <!-- 收到的申请 -->
+    <view class="section-title">我收到的申请</view>
+    <block wx:if="{{receivedRequests.length > 0}}">
+      <block wx:for="{{receivedRequests}}" wx:key="_id">
+        <view class="friend-request-item history-item">
+          <view class="avatar-container">
+            <image class="avatar" src="{{item.displayAvatar}}" mode="aspectFill"></image>
+          </view>
+          <view class="info-container">
+            <text class="nickname">{{item.displayName}}</text>
+            <text class="reason">{{item.reason}}</text>
+            <text class="time">{{item.timestamp}}</text>
+          </view>
+          <view class="status-container">
+            <text class="status {{item.status === 'accepted' ? 'status-accepted' : (item.status === 'rejected' ? 'status-rejected' : 'status-pending')}}">
+              {{item.status === 'accepted' ? '已通过' : (item.status === 'rejected' ? '已拒绝' : '待处理')}}
+            </text>
+          </view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty-state">
+      <text>暂无收到的申请</text>
+    </view>
+  </view>
 </view>
