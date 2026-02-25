@@ -1,21 +1,28 @@
 <view class="container">
-  <block wx:for="{{newFriendRequests}}" wx:key="userId">
-    <view class="friend-request-item">
-      <view class="avatar-container">
+  <view class="header">
+    <view class="title">新的朋友</view>
+    <view class="nav-btn" bindtap="navigateToHistory">历史记录</view>
+  </view>
+
+  <view class="empty-tip" wx:if="{{newFriendRequests.length === 0 && loadDone}}">
+    <text class="empty-text">暂无好友申请</text>
+  </view>
+
+  <block wx:for="{{newFriendRequests}}" wx:key="_id">
+    <view class="request-item">
+      <view class="request-avatar">
         <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
       </view>
-      <view class="nickname-container">
+      <view class="request-info">
         <text class="nickname">{{item.nickName}}</text>
-      </view>
-      <view class="reason-container">
-        <view class="form-item" style="color:#666;text-align: center;font-size: 28rpx">
-          验证消息：
+        <view class="reason-box">
+          <text class="reason-label">验证消息：</text>
           <text class="reason">{{item.reason}}</text>
         </view>
       </view>
-      <view class="button-container">
-        <button bindtap="acceptRequest" data-request="{{item}}" class="action-button" style="background-color:#DDA0DD ;color:white">接受</button>
-        <button bindtap="rejectRequest" data-request="{{item}}" class="action-button" style="background-color:#B0C4DE ;color:white">拒绝</button>
+      <view class="request-actions">
+        <button class="btn btn-accept" bindtap="acceptRequest" data-request="{{item}}">接受</button>
+        <button class="btn btn-reject" bindtap="rejectRequest" data-request="{{item}}">拒绝</button>
       </view>
     </view>
   </block>

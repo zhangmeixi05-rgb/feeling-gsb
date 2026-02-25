@@ -1,36 +1,55 @@
-<view class="container" style="width: 750rpx; height: 1204rpx; display: flex; box-sizing: border-box">
+<view class="container">
   <view class="search-bar">
-    <input type="text" placeholder="搜索好友" value="{{searchQuery}}" bindinput="onSearchInput" />
-    <button bindtap="searchFriend" style="width: 186rpx; height: 64rpx; background: #79CDCD; color: white;">搜索</button>
+    <image class="search-icon" src="/pages/images/search.png" mode="aspectFit"></image>
+    <input class="search-input" type="text" placeholder="搜索好友" value="{{searchQuery}}" bindinput="onSearchInput" bindconfirm="searchFriend" />
+    <button class="search-btn" bindtap="searchFriend">搜索</button>
   </view>
 
   <block wx:if="{{searchResult}}">
-    <view class="search-result" bindtap="addFriend" data-user="{{searchResult}}">
-      <image class="avatar" src="{{searchResult.avatarUrl}}" mode="aspectFill"></image>
-      <text class="nickname">{{searchResult.nickName}}</text>
+    <view class="search-result-card">
+      <view class="search-item" bindtap="addFriend" data-user="{{searchResult}}">
+        <image class="avatar" src="{{searchResult.avatarUrl}}" mode="aspectFill"></image>
+        <view class="search-info">
+          <text class="nickname">{{searchResult.nickName}}</text>
+          <text class="search-hint">点击添加好友</text>
+        </view>
+        <view class="add-badge">+</view>
+      </view>
     </view>
   </block>
 
-  <view class="new-friends" style="position: relative; left: -216rpx; top: -225rpx">
-    <text style="font-size: 36rpx; font-weight: bold; border-bottom: 4rpx solid #5F9EA0; color: #53868B; position: relative; left: 0rpx; top: 75rpx">新的朋友</text>
-    <block wx:for="{{newFriendRequests}}" wx:key="userId">
-      <view class="new-friend-item" bindtap="navigateToNewFriends" data-id="{{item.userId}}">
-        <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill" style="width: 97rpx; height: 95rpx; display: inline-block; box-sizing: border-box; position: relative; left: 131rpx; top: 126rpx"></image>
-        <text class="nickname" style="position: relative; left: 112rpx; top: 91rpx">{{item.nickName}}</text>
+  <view class="section">
+    <view class="section-header" bindtap="navigateToNewFriends">
+      <image class="section-icon" src="/img/xtxx.jpg" mode="aspectFill"></image>
+      <view class="section-content">
+        <text class="section-title">新的朋友</text>
+        <text class="section-subtitle">{{newFriendRequests.length > 0 ? newFriendRequests.length + '个申请' : '暂无申请'}}</text>
       </view>
-    </block>
+      <view class="badge" wx:if="{{newFriendRequests.length > 0}}">{{newFriendRequests.length}}</view>
+      <image class="arrow" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z'/%3E%3C/svg%3E" mode="aspectFit"></image>
+    </view>
   </view>
 
-  <view class="friends-list" style="position: relative; left: -8rpx; top: -110rpx">
-    <text style="font-size: 36rpx; font-weight: bold; border-bottom: 4rpx solid #5F9EA0; color: #53868B; position: relative; left: -18rpx; top: 43rpx">好友列表</text>
-    <block wx:for="{{friends}}" wx:key="id">
-      <view class="friend-item" style="position: relative; left: -144rpx; top: 74rpx">
-        <view bindtap="navigateToChat" data-id="{{item.id}}" data-nickname="{{item.nickName}}" style="position: relative; left: 100rpx; top: 1rpx">
-          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
-          <text class="nickname" style="color: #53868B">{{item.nickName}}</text>
+  <view class="divider"></view>
+
+  <view class="section friend-section">
+    <view class="title-bar">
+      <text class="title-text">好友列表</text>
+      <text class="count-text">{{friends.length - 2}}位好友</text>
+    </view>
+    <scroll-view class="friend-scroll" scroll-y>
+      <block wx:for="{{friends}}" wx:key="id">
+        <view class="friend-item" wx:if="{{item.id !== 'system'}}">
+          <view class="friend-main" bindtap="navigateToChat" data-id="{{item.id}}" data-nickname="{{item.nickName}}">
+            <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+            <view class="friend-info">
+              <text class="nickname">{{item.nickName}}</text>
+              <text class="friend-hint" wx:if="{{item.id === userInfo.studentId}}">我自己</text>
+            </view>
+          </view>
+          <button class="delete-btn" wx:if="{{item.id !== 'system' && item.id !== userInfo.studentId}}" bindtap="deleteFriend" data-id="{{item.id}}">删除</button>
         </view>
-        <button wx:if="{{item.id !== 'system' && item.id !== userInfo.studentId}}" bindtap="deleteFriend" data-id="{{item.id}}" style="position: relative; left: 216rpx; top: 1rpx">删除好友</button>
-      </view>
-    </block>
+      </block>
+    </scroll-view>
   </view>
 </view>
