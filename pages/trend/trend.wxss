@@ -1,5 +1,7 @@
 .container {
   padding: 20rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
 .header {
@@ -25,16 +27,119 @@ button {
   color: white;
   padding: 10rpx 20rpx;
   border-radius: 10rpx;
+  font-size: 28rpx;
+}
+
+button::after {
+  border: none;
+}
+
+.chart-switch {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.switch-btn {
+  background-color: #e0e0e0;
+  color: #666;
+  padding: 16rpx 32rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  transition: all 0.3s;
+}
+
+.switch-btn.active {
+  background-color: #7EC8E3;
+  color: white;
+}
+
+.chart-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20rpx;
 }
 
 .chart-canvas {
-  width: 100%;
-  height: 400rpx;
+  width: 680rpx;
+  height: 500rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 500rpx;
+  background-color: #f9f9f9;
+  border-radius: 16rpx;
   margin-top: 20rpx;
 }
 
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 10rpx;
+}
+
+.empty-hint {
+  font-size: 24rpx;
+  color: #ccc;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20rpx;
+  margin-top: 30rpx;
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 16rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.legend-color {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 4rpx;
+}
+
+.legend-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.bar-labels {
+  display: flex;
+  justify-content: space-around;
+  padding: 20rpx 60rpx;
+  margin-top: 10rpx;
+}
+
+.bar-label {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+}
+
 .analysis-box {
-  margin-top: 20rpx;
+  margin-top: 30rpx;
   padding: 20rpx;
   background-color: #f0f8ff;
   border-radius: 16rpx;
@@ -44,4 +149,5 @@ button {
   font-size: 28rpx;
   line-height: 1.6;
   white-space: pre-line;
+  color: #333;
 }
