@@ -8,12 +8,22 @@ Page({
   },
 
   onLoad() {
+    this.loadData();
+  },
+
+  onShow() {
+    this.loadData();
+  },
+
+  loadData() {
     const userInfo = wx.getStorageSync('userInfo') || {};
     this.setData({
       userInfo: userInfo
     });
-    this.loadFriendsFromCloud();
-    this.loadFriendRequests();
+    if (userInfo && userInfo._id) {
+      this.loadFriendsFromCloud();
+      this.loadFriendRequests();
+    }
   },
 
   loadFriends() {
@@ -108,13 +118,14 @@ Page({
       content: '请输入申请理由',
       editable: true,
       success: (res) => {
-        if (res.confirm && res.content.trim() !== '') {
+        if (res.confirm) {
+          const reason = res.content.trim();
           wx.cloud.callFunction({
             name: 'add-friend',
             data: {
               userId: self._id,
               friendId: user._id,
-              reason: res.content.trim(),
+              reason: reason,
               nickName: self.nickName,
               avatarUrl: self.avatarUrl
             },

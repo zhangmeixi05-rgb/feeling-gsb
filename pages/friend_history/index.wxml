@@ -1,0 +1,64 @@
+<view class="container">
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="title">好友申请历史</text>
+    <view class="placeholder"></view>
+  </view>
+
+  <view class="filter-tabs">
+    <view class="tab-item {{filterType === 'all' ? 'active' : ''}}" bindtap="switchFilter" data-type="all">
+      全部
+    </view>
+    <view class="tab-item {{filterType === 'sent' ? 'active' : ''}}" bindtap="switchFilter" data-type="sent">
+      我发出的
+    </view>
+    <view class="tab-item {{filterType === 'received' ? 'active' : ''}}" bindtap="switchFilter" data-type="received">
+      我收到的
+    </view>
+  </view>
+
+  <view class="content" wx:if="{{loadDone}}">
+    <view wx:if="{{historyList.length === 0}}" class="empty-state">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无申请记录</text>
+    </view>
+
+    <scroll-view class="list-container" scroll-y>
+      <view class="history-item" wx:for="{{historyList}}" wx:key="_id">
+        <view class="item-left">
+          <image class="avatar" src="{{item.isSent ? item.friendAvatar : item.avatarUrl}}" mode="aspectFill"></image>
+        </view>
+        <view class="item-center">
+          <view class="nickname">{{item.isSent ? item.friendNickName : item.nickName}}</view>
+          <view class="reason" wx:if="{{item.reason}}">{{item.reason}}</view>
+          <view class="direction">{{item.isSent ? '我发出的申请' : '申请添加我为好友'}}</view>
+        </view>
+        <view class="item-right">
+          <view wx:if="{{item.statusType === 'pending' && !item.isSent}}" class="action-btns">
+            <view class="btn-reject" bindtap="rejectRequest" data-item="{{item}}">拒绝</view>
+            <view class="btn-accept" bindtap="acceptRequest" data-item="{{item}}">接受</view>
+          </view>
+          <view wx:elif="{{item.statusType === 'pending' && item.isSent}}" class="status-pending">
+            等待验证
+          </view>
+          <view wx:elif="{{item.statusType === 'agreed'}}" class="status-agreed">
+            已同意
+          </view>
+          <view wx:elif="{{item.statusType === 'rejected' && !item.isSent}}" class="action-btns">
+            <view class="rejected-text">已拒绝</view>
+            <view class="btn-accept" bindtap="acceptRequest" data-item="{{item}}">接受</view>
+          </view>
+          <view wx:else class="status-rejected">
+            已被拒绝
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:else class="loading-state">
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>
