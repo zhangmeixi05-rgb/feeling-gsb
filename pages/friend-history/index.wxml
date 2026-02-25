@@ -1,0 +1,63 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{activeTab === 'received' ? 'active' : ''}}" bindtap="switchTab" data-tab="received">
+      收到的申请 ({{receivedRequests.length}})
+    </view>
+    <view class="tab {{activeTab === 'sent' ? 'active' : ''}}" bindtap="switchTab" data-tab="sent">
+      发出的申请 ({{sentRequests.length}})
+    </view>
+  </view>
+
+  <view class="list-container" wx:if="{{activeTab === 'received'}}">
+    <block wx:for="{{receivedRequests}}" wx:key="_id">
+      <view class="request-item">
+        <view class="avatar-container">
+          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+        </view>
+        <view class="info-container">
+          <view class="nickname">{{item.nickName}}</view>
+          <view class="reason">验证消息：{{item.reason || '无'}}</view>
+          <view class="time">{{item.timestamp}}</view>
+        </view>
+        <view class="status-container">
+          <text class="status {{item.isAgree === true ? 'agreed' : (item.isAgree === false ? 'rejected' : 'pending')}}">
+            {{item.statusText}}
+          </text>
+          <button 
+            wx:if="{{item.isAgree === false}}" 
+            class="reaccept-btn" 
+            bindtap="reAcceptRequest" 
+            data-request="{{item}}">
+            重新通过
+          </button>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{receivedRequests.length === 0}}" class="empty-tip">
+      暂无收到的申请
+    </view>
+  </view>
+
+  <view class="list-container" wx:if="{{activeTab === 'sent'}}">
+    <block wx:for="{{sentRequests}}" wx:key="_id">
+      <view class="request-item">
+        <view class="avatar-container">
+          <image class="avatar" src="{{item.friendAvatarUrl || '/img/moren.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="info-container">
+          <view class="nickname">{{item.friendNickName || '用户'}}</view>
+          <view class="reason">申请理由：{{item.reason || '无'}}</view>
+          <view class="time">{{item.timestamp}}</view>
+        </view>
+        <view class="status-container">
+          <text class="status {{item.isAgree === true ? 'agreed' : (item.isAgree === false ? 'rejected' : 'pending')}}">
+            {{item.statusText}}
+          </text>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{sentRequests.length === 0}}" class="empty-tip">
+      暂无发出的申请
+    </view>
+  </view>
+</view>

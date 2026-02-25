@@ -16,6 +16,11 @@ Page({
     this.loadFriendRequests();
   },
 
+  onShow() {
+    this.loadFriendsFromCloud();
+    this.loadFriendRequests();
+  },
+
   loadFriends() {
     const systemInfo = { id: 'system', avatarUrl: '/img/xtxx.jpg', nickName: '系统消息' };
     const userInfo = this.data.userInfo;
@@ -193,6 +198,12 @@ Page({
   navigateToNewFriends() {
     wx.navigateTo({
       url: '/pages/newfriends/index'
+    });
+  },
+
+  navigateToHistory() {
+    wx.navigateTo({
+      url: '/pages/friend-history/index'
     });
   }
 });
