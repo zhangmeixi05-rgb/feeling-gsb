@@ -13,7 +13,6 @@ Page({
     }
   },
 
-  // 调用 friend-request 云函数获取待同意的请求
   loadFriendRequests() {
     const userId = this.data.userInfo._id;
     wx.cloud.callFunction({
@@ -33,10 +32,36 @@ Page({
     });
   },
 
-  // 接受好友请求
+  generateChatId(userId1, userId2) {
+    return [userId1, userId2].sort().join('_');
+  },
+
+  sendWelcomeMessage(userInfo, friendInfo, reason) {
+    const chat_id = this.generateChatId(userInfo._id, friendInfo.id);
+    
+    const welcomeMessage = {
+      from: '系统消息',
+      content: `你们已成为好友！申请理由：${reason || '无'}`,
+      type: 'text',
+      time: new Date().toLocaleTimeString(),
+      avatar: '/img/xtxx.jpg'
+    };
+
+    wx.cloud.callFunction({
+      name: 'chat',
+      data: { chat_id, message: welcomeMessage },
+      success: () => {
+        console.log('欢迎消息发送成功');
+      },
+      fail: err => {
+        console.error('欢迎消息发送失败', err);
+      }
+    });
+  },
+
   acceptRequest(e) {
     const request = e.currentTarget.dataset.request;
-    const { _id: requestId, userId: requesterId, avatarUrl, nickName } = request;
+    const { _id: requestId, userId: requesterId, avatarUrl, nickName, reason } = request;
     const self = this.data.userInfo;
 
     wx.cloud.callFunction({
@@ -57,15 +82,21 @@ Page({
       },
       success: res => {
         if (res.result && res.result.success) {
-          wx.showToast({ title: '添加成功', icon: 'success' });
-          this.loadFriendRequests();
+          this.sendWelcomeMessage(
+            self,
+            { id: requesterId, nickName, avatarUrl },
+            reason
+          );
 
-          // 刷新我的好友页面
-          const pages = getCurrentPages();
-          const mySettingPage = pages.find(p => p.route === 'pages/my_setting/index');
-          if (mySettingPage) {
-            mySettingPage.loadFriends();
-          }
+          wx.showToast({ 
+            title: '添加成功', 
+            icon: 'success',
+            duration: 1500
+          });
+
+          setTimeout(() => {
+            wx.navigateBack();
+          }, 1500);
         } else {
           wx.showToast({ title: res.result.message || '添加失败', icon: 'none' });
         }
@@ -77,7 +108,6 @@ Page({
     });
   },
 
-  // 拒绝好友请求
   rejectRequest(e) {
     const request = e.currentTarget.dataset.request;
     const { _id: requestId } = request;

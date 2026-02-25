@@ -16,11 +16,6 @@
       "functionRoot": "cloudfunctions/"
     }
   ],
-  "libVersion": "3.3.4",
-  "packOptions": {
-    "ignore": [],
-    "include": []
-  },
   "setting": {
     "coverView": true,
     "es6": true,
@@ -34,17 +29,22 @@
       "disablePlugins": [],
       "outputPath": ""
     },
-    "condition": true
+    "condition": true,
+    "ignoreUploadUnusedFiles": true
   },
   "condition": {},
   "editorSetting": {
     "tabIndent": "auto",
     "tabSize": 2
   },
-  "appid": "wx647c198aff492439",
   "simulatorPluginLibVersion": {
     "wxext14566970e7e9f62": "3.0.2-8"
   },
-  "projectArchitecture": "multiPlatform",
-  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "appid": "wx647c198aff492439",
+  "projectArchitecture": "multiPlatform"
 }

@@ -1,0 +1,9 @@
+{
+  "name": "update-rejected-request",
+  "version": "1.0.0",
+  "description": "修改被拒绝的好友申请",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
