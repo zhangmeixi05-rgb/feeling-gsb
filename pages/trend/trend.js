@@ -104,21 +104,29 @@ Page({
     const { emotionCounts, emotionTypes, emotionLabels } = this.data;
     const canvasWidth = 350;
     const canvasHeight = 250;
-    const padding = 15;
-    const bottomPadding = 55;
-    const topPadding = 25;
-    const chartHeight = canvasHeight - topPadding - bottomPadding;
-    const chartWidth = canvasWidth - padding * 2;
-    const barWidth = chartWidth / emotionCounts.length * 0.6;
-    const gap = chartWidth / emotionCounts.length * 0.4;
+    const margin = 30;
+    const bottomMargin = 50;
+    const totalBarSpace = canvasWidth - 2 * margin;
+    const barWidth = totalBarSpace / emotionCounts.length * 0.7;
+    const gap = totalBarSpace / emotionCounts.length * 0.3;
     const maxCount = Math.max(...emotionCounts, 1);
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
+    ctx.setStrokeStyle('#e0e0e0');
+    ctx.setLineWidth(1);
+    for (let i = 0; i <= 5; i++) {
+      const y = canvasHeight - bottomMargin - (i * (canvasHeight - margin - bottomMargin) / 5);
+      ctx.beginPath();
+      ctx.moveTo(margin - 10, y);
+      ctx.lineTo(canvasWidth - margin + 10, y);
+      ctx.stroke();
+    }
+
     for (let i = 0; i < emotionCounts.length; i++) {
-      const x = padding + i * (barWidth + gap) + gap / 2;
-      const barHeight = (emotionCounts[i] / maxCount) * chartHeight;
-      const y = canvasHeight - bottomPadding - barHeight;
+      const x = margin + i * (barWidth + gap) + gap / 2;
+      const barHeight = (emotionCounts[i] / maxCount) * (canvasHeight - margin - bottomMargin);
+      const y = canvasHeight - bottomMargin - barHeight;
 
       ctx.setFillStyle(this.data.emotionColors[i]);
       ctx.fillRect(x, y, barWidth, barHeight);
@@ -126,16 +134,14 @@ Page({
       ctx.setFillStyle('#333333');
       ctx.setFontSize(12);
       ctx.setTextAlign('center');
-      if (emotionCounts[i] > 0) {
-        ctx.fillText(emotionCounts[i].toString(), x + barWidth / 2, y - 5);
-      }
+      ctx.fillText(emotionCounts[i], x + barWidth / 2, y - 5);
 
       ctx.setFontSize(18);
-      ctx.fillText(emotionTypes[i], x + barWidth / 2, canvasHeight - bottomPadding + 18);
+      ctx.fillText(emotionTypes[i], x + barWidth / 2, canvasHeight - bottomMargin + 18);
 
       ctx.setFontSize(10);
       ctx.setFillStyle('#666666');
-      ctx.fillText(emotionLabels[i], x + barWidth / 2, canvasHeight - bottomPadding + 35);
+      ctx.fillText(emotionLabels[i], x + barWidth / 2, canvasHeight - bottomMargin + 32);
     }
 
     ctx.draw();

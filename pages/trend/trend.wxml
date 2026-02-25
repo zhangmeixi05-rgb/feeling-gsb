@@ -18,7 +18,7 @@
       <text class="empty-hint">快去记录你的心情吧~</text>
     </view>
     <block wx:else>
-      <canvas canvas-id="trendCanvas" class="chart-canvas" style="width: 350px; height: 250px;"></canvas>
+      <canvas canvas-id="trendCanvas" class="chart-canvas"></canvas>
       
       <view wx:if="{{chartType === 'pie' && hasData}}" class="legend-container">
         <view class="legend-title">图例说明</view>
