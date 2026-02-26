@@ -2,12 +2,43 @@
   <view class="header">
     <text class="title">{{currentYear}}年{{currentMonth}}月 情绪统计</text>
     <view class="controls">
-      <button bindtap="prevMonth">上个月</button>
-      <button bindtap="nextMonth">下个月</button>
+      <button class="nav-btn" bindtap="prevMonth">上个月</button>
+      <button class="nav-btn" bindtap="nextMonth">下个月</button>
     </view>
   </view>
 
-  <canvas canvas-id="trendCanvas" class="chart-canvas"></canvas>
+  <view class="chart-type-switch">
+    <view 
+      class="type-btn {{chartType === 'bar' ? 'active' : ''}}" 
+      bindtap="switchChartType" 
+      data-type="bar"
+    >
+      <text class="btn-icon">📊</text>
+      <text class="btn-text">柱状图</text>
+    </view>
+    <view 
+      class="type-btn {{chartType === 'pie' ? 'active' : ''}}" 
+      bindtap="switchChartType" 
+      data-type="pie"
+    >
+      <text class="btn-icon">🥧</text>
+      <text class="btn-text">饼状图</text>
+    </view>
+  </view>
+
+  <view class="chart-container">
+    <canvas 
+      wx:if="{{hasData}}" 
+      canvas-id="trendCanvas" 
+      class="chart-canvas {{chartType}}"
+    ></canvas>
+    
+    <view wx:if="{{!hasData}}" class="empty-state">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">本月暂无情绪记录</text>
+      <text class="empty-tip">去记录你的第一条情绪吧~</text>
+    </view>
+  </view>
 
   <view class="analysis-box">
     <text class="analysis-text">{{analysisText}}</text>
