@@ -17,6 +17,7 @@
     "pages/detail/detail",
     "pages/chat/chat",
     "pages/newfriends/index",
+    "pages/newfriends/history",
     "pages/track/track",
     "pages/trend/trend"
   ],

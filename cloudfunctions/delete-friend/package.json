@@ -1,0 +1,9 @@
+{
+  "name": "delete-friend",
+  "version": "1.0.0",
+  "description": "删除好友关系",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -67,6 +67,35 @@ page {
   margin-left: 10px;
 }
 
+/* 系统消息样式（验证消息） */
+.system-message {
+  display: flex;
+  justify-content: center;
+  margin: 30rpx 0;
+}
+
+.system-box {
+  background: #f0f0f0;
+  border-radius: 16rpx;
+  padding: 24rpx 40rpx;
+  max-width: 80%;
+  text-align: center;
+}
+
+.system-label {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 12rpx;
+}
+
+.system-content {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
 .tabbar {
   display: flex;
   align-items: center;
