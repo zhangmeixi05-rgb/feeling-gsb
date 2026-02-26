@@ -4,7 +4,9 @@ Page({
     searchResult: null,
     userInfo: {},
     friends: [],
-    newFriendRequests: []
+    newFriendRequests: [],
+    requestCount: 0,
+    isRefreshing: false
   },
 
   onLoad() {
@@ -14,6 +16,27 @@ Page({
     });
     this.loadFriendsFromCloud();
     this.loadFriendRequests();
+  },
+
+  onShow() {
+    // 页面显示时自动刷新好友列表和请求
+    this.loadFriendsFromCloud();
+    this.loadFriendRequests();
+  },
+
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.setData({ isRefreshing: true });
+    Promise.all([
+      this.loadFriendsFromCloud(),
+      this.loadFriendRequests()
+    ]).then(() => {
+      this.setData({ isRefreshing: false });
+      wx.stopPullDownRefresh();
+    }).catch(() => {
+      this.setData({ isRefreshing: false });
+      wx.stopPullDownRefresh();
+    });
   },
 
   loadFriends() {
@@ -32,27 +55,34 @@ Page({
 
   loadFriendRequests() {
     const userId = this.data.userInfo._id;
-    if (!userId) return;
-  
-    wx.cloud.callFunction({
-      name: 'friend-request',
-      data: { userId: userId },
-      success: (res) => {
-        if (res.result && res.result.data) {
-          this.setData({
-            newFriendRequests: res.result.data
-          });
-        } else {
-          this.setData({ newFriendRequests: [] });
+    if (!userId) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'friend-request',
+        data: { userId: userId },
+        success: (res) => {
+          if (res.result && res.result.data) {
+            this.setData({
+              newFriendRequests: res.result.data,
+              requestCount: res.result.data.length
+            });
+          } else {
+            this.setData({ 
+              newFriendRequests: [],
+              requestCount: 0
+            });
+          }
+          resolve();
+        },
+        fail: (err) => {
+          console.error('获取好友请求失败', err);
+          reject(err);
         }
-      },
-      fail: (err) => {
-        console.error('获取好友请求失败', err);
-        wx.showToast({ title: '加载好友请求失败', icon: 'none' });
-      }
+      });
     });
   },
-  
+
   onSearchInput(e) {
     this.setData({ searchQuery: e.detail.value });
   },
@@ -60,16 +90,16 @@ Page({
   searchFriend() {
     const query = this.data.searchQuery.trim();
     const userInfo = this.data.userInfo;
-  
+
     if (!query) {
       wx.showToast({ title: '请输入关键词', icon: 'none' });
       return;
     }
-  
+
     wx.cloud.database().collection('users')
       .where({
         $and: [
-          { _id: wx.cloud.database().command.neq(userInfo._id) },  // 排除自己
+          { _id: wx.cloud.database().command.neq(userInfo._id) },
           {
             $or: [
               { nickName: wx.cloud.database().RegExp({ regexp: query, options: 'i' }) },
@@ -137,47 +167,70 @@ Page({
 
   loadFriendsFromCloud() {
     const userInfo = this.data.userInfo;
-    if (!userInfo || !userInfo._id) return;
-  
-    const db = wx.cloud.database();
-    db.collection('friend')
-      .where({ userId: userInfo._id })  // 查询当前用户的所有好友
-      .get()
-      .then(res => {
-        const friendList = res.data.map(item => ({
-          id: item.friendId,
-          avatarUrl: item.avatarUrl,
-          nickName: item.nickName
-        }));
-  
-        const systemInfo = { id: 'system', avatarUrl: '/img/xtxx.jpg', nickName: '系统消息' };
-        const ownInfo = { id: userInfo.studentId, avatarUrl: userInfo.avatarUrl, nickName: '我' };
-  
-        this.setData({
-          friends: [systemInfo, ownInfo, ...friendList]
+    if (!userInfo || !userInfo._id) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+      const db = wx.cloud.database();
+      db.collection('friend')
+        .where({ userId: userInfo._id })
+        .get()
+        .then(res => {
+          const friendList = res.data.map(item => ({
+            id: item.friendId,
+            avatarUrl: item.avatarUrl,
+            nickName: item.nickName
+          }));
+
+          const systemInfo = { id: 'system', avatarUrl: '/img/xtxx.jpg', nickName: '系统消息' };
+          const ownInfo = { id: userInfo.studentId, avatarUrl: userInfo.avatarUrl, nickName: '我' };
+
+          this.setData({
+            friends: [systemInfo, ownInfo, ...friendList]
+          });
+
+          wx.setStorageSync('friends', friendList);
+          resolve();
+        })
+        .catch(err => {
+          console.error('加载好友列表失败', err);
+          reject(err);
         });
-  
-        // 可选：同步本地缓存
-        wx.setStorageSync('friends', friendList);
-      })
-      .catch(err => {
-        console.error('加载好友列表失败', err);
-        wx.showToast({ title: '加载好友失败', icon: 'none' });
-      });
+    });
   },
-  
+
   deleteFriend(e) {
     const friendId = e.currentTarget.dataset.id;
+    const userInfo = this.data.userInfo;
+
     wx.showModal({
       title: '确认删除好友',
       content: '确定要删除该好友吗？',
       success: (res) => {
         if (res.confirm) {
-          let friends = wx.getStorageSync('friends') || [];
-          friends = friends.filter(friend => friend.id !== friendId);
-          wx.setStorageSync('friends', friends);
-          this.loadFriends();
-          wx.showToast({ title: '删除好友成功', icon: 'success' });
+          // 从云端删除好友关系
+          wx.cloud.callFunction({
+            name: 'delete-friend',
+            data: {
+              userId: userInfo._id,
+              friendId: friendId
+            },
+            success: (res) => {
+              if (res.result && res.result.success) {
+                // 更新本地列表
+                let friends = wx.getStorageSync('friends') || [];
+                friends = friends.filter(friend => friend.id !== friendId);
+                wx.setStorageSync('friends', friends);
+                this.loadFriendsFromCloud();
+                wx.showToast({ title: '删除好友成功', icon: 'success' });
+              } else {
+                wx.showToast({ title: '删除失败', icon: 'none' });
+              }
+            },
+            fail: (err) => {
+              console.error('删除好友失败', err);
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            }
+          });
         }
       }
     });
@@ -193,6 +246,12 @@ Page({
   navigateToNewFriends() {
     wx.navigateTo({
       url: '/pages/newfriends/index'
+    });
+  },
+
+  navigateToRequestHistory() {
+    wx.navigateTo({
+      url: '/pages/newfriends/history'
     });
   }
 });

@@ -1,45 +1,243 @@
 page {
-  /*设置底部安全距离*/
-padding-bottom: calc(constant(safe-area-inset-bottom) + 170rpx);
-padding-bottom: calc(env(safe-area-inset-bottom) + 170rpx);
-background: #E0EEEE;
+  padding-bottom: calc(constant(safe-area-inset-bottom) + 170rpx);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 170rpx);
+  background: #f5f5f5;
 }
+
 .container {
-  padding: 10px;
+  padding: 20rpx;
+  min-height: 100vh;
+}
+
+/* 搜索区域 */
+.search-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
 }
 
 .search-bar {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 20rpx;
 }
 
-input {
+.search-bar input {
   flex: 1;
-  padding: 5px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 36rpx;
+  font-size: 28rpx;
+  background: #f8f8f8;
 }
 
-button {
-  margin-left: 10px;
-  padding: 5px 10px;
+.search-btn {
+  width: 120rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: #79CDCD;
+  color: white;
+  font-size: 28rpx;
+  border-radius: 36rpx;
+  margin: 0;
+  padding: 0;
 }
 
-.search-result, .friend-item {
+/* 搜索结果 */
+.search-result {
   display: flex;
   align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+  padding: 20rpx;
+  margin-top: 20rpx;
+  background: #f0f9f9;
+  border-radius: 12rpx;
+}
+
+.search-info {
+  margin-left: 20rpx;
+  flex: 1;
+}
+
+.sub-info {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+/* 区块样式 */
+.section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  margin-bottom: 20rpx;
+}
+
+.section-header.no-border {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.friend-count {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.arrow {
+  font-size: 32rpx;
+  color: #999;
+}
+
+.badge {
+  background: #ff4d4f;
+  color: #fff;
+  font-size: 22rpx;
+  min-width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  padding: 0 10rpx;
+}
+
+/* 新的朋友列表 */
+.new-friends-list {
+  margin-bottom: 20rpx;
+}
+
+.new-friend-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.new-friend-item:last-child {
+  border-bottom: none;
+}
+
+.friend-info {
+  flex: 1;
+  margin-left: 20rpx;
+  overflow: hidden;
+}
+
+.friend-info .nickname {
+  display: block;
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.friend-info .reason {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  font-size: 26rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 8rpx;
+}
+
+.status.pending {
+  color: #ff9800;
+  background: #fff3e0;
+}
+
+.empty-hint {
+  text-align: center;
+  padding: 40rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 历史记录入口 */
+.history-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 12rpx;
+  color: #53868B;
+  font-size: 28rpx;
+}
+
+/* 好友列表 */
+.friends-list {
+  margin-top: 10rpx;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.friend-item:last-child {
+  border-bottom: none;
+}
+
+.friend-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
 }
 
 .avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 25px;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.nickname {
-  margin-left: 10px;
-  font-size: 16px;
+.delete-btn {
+  width: 100rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  font-size: 24rpx;
+  color: #ff4d4f;
+  background: #fff;
+  border: 1rpx solid #ff4d4f;
+  border-radius: 8rpx;
+  margin: 0;
+  padding: 0;
+}
+
+.loading-tip {
+  text-align: center;
+  padding: 40rpx 0;
+  color: #999;
+  font-size: 28rpx;
 }

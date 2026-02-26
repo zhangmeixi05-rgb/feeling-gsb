@@ -1,22 +1,39 @@
 <view class="container">
-  <block wx:for="{{newFriendRequests}}" wx:key="userId">
-    <view class="friend-request-item">
-      <view class="avatar-container">
-        <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
-      </view>
-      <view class="nickname-container">
-        <text class="nickname">{{item.nickName}}</text>
-      </view>
-      <view class="reason-container">
-        <view class="form-item" style="color:#666;text-align: center;font-size: 28rpx">
-          验证消息：
-          <text class="reason">{{item.reason}}</text>
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{newFriendRequests.length === 0 && !isLoading}}">
+    <image class="empty-icon" src="/img/img1.jpg" mode="aspectFit"></image>
+    <text class="empty-text">暂无新的好友申请</text>
+    <text class="empty-subtext">可以去历史记录查看已处理的申请</text>
+  </view>
+
+  <!-- 好友申请列表 -->
+  <view class="request-list" wx:else>
+    <block wx:for="{{newFriendRequests}}" wx:key="_id">
+      <view class="friend-request-item">
+        <view class="user-info">
+          <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+          <view class="user-detail">
+            <text class="nickname">{{item.nickName}}</text>
+            <text class="time" wx:if="{{item.timestamp}}">{{formatTime(item.timestamp)}}</text>
+          </view>
+        </view>
+
+        <view class="reason-box">
+          <text class="reason-label">验证消息</text>
+          <text class="reason-content">{{item.reason || '请求添加为好友'}}</text>
+        </view>
+
+        <view class="button-container">
+          <button bindtap="acceptRequest" data-request="{{item}}" class="action-button accept-btn" disabled="{{isProcessing}}">接受</button>
+          <button bindtap="rejectRequest" data-request="{{item}}" class="action-button reject-btn" disabled="{{isProcessing}}">拒绝</button>
         </view>
       </view>
-      <view class="button-container">
-        <button bindtap="acceptRequest" data-request="{{item}}" class="action-button" style="background-color:#DDA0DD ;color:white">接受</button>
-        <button bindtap="rejectRequest" data-request="{{item}}" class="action-button" style="background-color:#B0C4DE ;color:white">拒绝</button>
-      </view>
-    </view>
-  </block>
+    </block>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="footer-hint" bindtap="navigateToHistory" wx:if="{{newFriendRequests.length > 0}}">
+    <text>查看已处理的申请记录</text>
+    <text class="arrow">></text>
+  </view>
 </view>
