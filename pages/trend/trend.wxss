@@ -1,5 +1,7 @@
 .container {
   padding: 20rpx;
+  background-color: #f5f7fa;
+  min-height: 100vh;
 }
 
 .header {
@@ -7,12 +9,17 @@
   flex-direction: column;
   align-items: center;
   margin-bottom: 20rpx;
+  padding: 20rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
 }
 
 .title {
   font-size: 36rpx;
   font-weight: bold;
-  margin-bottom: 10rpx;
+  margin-bottom: 20rpx;
+  color: #333333;
 }
 
 .controls {
@@ -20,28 +27,117 @@
   gap: 20rpx;
 }
 
-button {
+.nav-btn {
   background-color: #7EC8E3;
   color: white;
-  padding: 10rpx 20rpx;
+  padding: 10rpx 30rpx;
   border-radius: 10rpx;
+  font-size: 26rpx;
+  border: none;
+  line-height: 1.5;
+}
+
+.nav-btn::after {
+  border: none;
+}
+
+.chart-type-switch {
+  display: flex;
+  justify-content: center;
+  gap: 30rpx;
+  margin-bottom: 20rpx;
+  padding: 10rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.type-btn {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 16rpx 40rpx;
+  border-radius: 12rpx;
+  background-color: #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.type-btn.active {
+  background-color: #7EC8E3;
+}
+
+.type-btn.active .btn-text {
+  color: #ffffff;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+}
+
+.btn-text {
+  font-size: 28rpx;
+  color: #666666;
+  font-weight: 500;
+}
+
+.chart-container {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400rpx;
 }
 
 .chart-canvas {
-  width: 100%;
-  height: 400rpx;
-  margin-top: 20rpx;
+  width: 350px;
+}
+
+.chart-canvas.bar {
+  height: 320px;
+}
+
+.chart-canvas.pie {
+  height: 420px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666666;
+  margin-bottom: 10rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999999;
 }
 
 .analysis-box {
-  margin-top: 20rpx;
-  padding: 20rpx;
-  background-color: #f0f8ff;
+  padding: 30rpx;
+  background-color: #ffffff;
   border-radius: 16rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
 }
 
 .analysis-text {
   font-size: 28rpx;
-  line-height: 1.6;
+  line-height: 1.8;
+  color: #333333;
   white-space: pre-line;
 }
