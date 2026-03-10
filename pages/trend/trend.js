@@ -4,8 +4,11 @@ Page({
     currentMonth: 0,
     emotionTypes: ['😊', '😞', '😠', '😱', '😌'],
     emotionLabels: ['开心', '难过', '生气', '害怕', '平静'],
+    emotionColors: ['#FFD700', '#87CEEB', '#FF6B6B', '#9B59B6', '#98D8C8'],
     emotionCounts: [0, 0, 0, 0, 0],
-    analysisText: ''
+    analysisText: '',
+    chartType: 'bar',
+    hasData: false
   },
 
   onLoad() {
@@ -72,19 +75,30 @@ Page({
     });
 
     const analysisText = this.generateAnalysis(counts);
+    const total = counts.reduce((a, b) => a + b, 0);
 
     this.setData({
       emotionCounts: counts,
-      analysisText
+      analysisText,
+      hasData: total > 0
     }, this.drawChart);
   },
 
   drawChart() {
+    const { chartType } = this.data;
+    if (chartType === 'bar') {
+      this.drawBarChart();
+    } else {
+      this.drawPieChart();
+    }
+  },
+
+  drawBarChart() {
     const ctx = wx.createCanvasContext('trendCanvas', this);
 
-    const { emotionCounts, emotionTypes } = this.data;
+    const { emotionCounts, emotionTypes, emotionLabels } = this.data;
     const canvasWidth = 300;
-    const canvasHeight = 300;
+    const canvasHeight = 320;
     const margin = 40;
     const barWidth = 30;
     const gap = 20;
@@ -104,12 +118,72 @@ Page({
       ctx.setFontSize(14);
       ctx.fillText(emotionCounts[i], x + 5, y - 5);
 
+      // 显示心情类型文字
+      ctx.setFontSize(10);
+      ctx.fillText(emotionLabels[i], x, canvasHeight - 15);
+      
       // 显示 emoji 表情
       ctx.setFontSize(20);
-      ctx.fillText(emotionTypes[i], x + 5, canvasHeight - 10);
+      ctx.fillText(emotionTypes[i], x + 5, canvasHeight - 35);
     }
 
     ctx.draw();
+  },
+
+  drawPieChart() {
+    const ctx = wx.createCanvasContext('trendCanvas', this);
+
+    const { emotionCounts, emotionTypes, emotionLabels, emotionColors } = this.data;
+    const canvasWidth = 300;
+    const canvasHeight = 300;
+    const centerX = canvasWidth / 2;
+    const centerY = canvasHeight / 2;
+    const radius = 100;
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const total = emotionCounts.reduce((a, b) => a + b, 0);
+    
+    if (total === 0) {
+      ctx.setFillStyle('#999');
+      ctx.setFontSize(14);
+      ctx.fillText('暂无数据', centerX - 30, centerY);
+      ctx.draw();
+      return;
+    }
+
+    let startAngle = -Math.PI / 2;
+
+    for (let i = 0; i < emotionCounts.length; i++) {
+      const proportion = emotionCounts[i] / total;
+      const endAngle = startAngle + proportion * 2 * Math.PI;
+
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.setFillStyle(emotionColors[i]);
+      ctx.fill();
+
+      // 绘制比例文字
+      if (proportion > 0) {
+        const midAngle = (startAngle + endAngle) / 2;
+        const textX = centerX + Math.cos(midAngle) * (radius * 0.6);
+        const textY = centerY + Math.sin(midAngle) * (radius * 0.6);
+        ctx.setFillStyle('#000');
+        ctx.setFontSize(12);
+        ctx.fillText(`${(proportion * 100).toFixed(1)}%`, textX - 15, textY);
+      }
+
+      startAngle = endAngle;
+    }
+
+    ctx.draw();
+  },
+
+  toggleChartType(e) {
+    const type = e.currentTarget.dataset.type;
+    this.setData({ chartType: type }, this.drawChart);
   },
 
   generateAnalysis(counts) {
